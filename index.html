@@ -1,127 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbital Challenge</title>
 <style>
-body {
-    font-family: Arial, sans-serif;
-    background: #101827;
-    color: white;
-    text-align: center;
-    padding: 25px;
-}
-
-h1 {
-    color: #66e0ff;
-}
-
-.orbitals {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin: 30px 0;
-}
-
-.orbital {
-    width: 65px;
-    height: 65px;
-    border: 2px solid #66e0ff;
-    background: #1c2940;
-    color: white;
-    font-size: 30px;
-    cursor: pointer;
-}
-
-button {
-    padding: 12px 20px;
-    margin: 8px;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-#result {
-    margin-top: 20px;
-    font-size: 20px;
-}
-</style>
-</head>
-
-<body>
-
-<h1>Orbital Diagram Challenge</h1>
-
-<p>Element: Nitrogen (Z = 7)</p>
-
-<p>Click each orbital to add electrons.</p>
-
-<div class="orbitals">
-
-<div>
-<p>1s</p>
-<button class="orbital" onclick="cycle(this)"> </button>
-</div>
-
-<div>
-<p>2s</p>
-<button class="orbital" onclick="cycle(this)"> </button>
-</div>
-
-<div>
-<p>2p</p>
-<button class="orbital" onclick="cycle(this)"> </button>
-<button class="orbital" onclick="cycle(this)"> </button>
-<button class="orbital" onclick="cycle(this)"> </button>
-</div>
-
-</div>
-
-<button onclick="checkAnswer()">Check Answer</button>
-<button onclick="resetDiagram()">Reset</button>
-
-<p id="result"></p>
-
+*{box-sizing:border-box}body{margin:0;background:#F8997E;color:#e8f2ff;font:16px system-ui,sans-serif;padding:22px}.app{max-width:850px;margin:auto}h1{color:#fceee1}select,button{font:inherit;border-radius:9px;padding:10px;border:1px solid #fceee1}select{width:100%;background:#fceee1;color:#594b4b}button{background:#fceee1;color:#594b4b;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,select:focus-visible{outline:3px solid #ffe082}.primary{background:#fceee1;border-color:#fceee1}.stage{border:1px solid #fceee1;padding:16px;border-radius:12px;margin-top:18px}.hidden{display:none}.tiles,.selected,.groups,.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.selected{min-height:55px;padding:12px;border:1px dashed #7b9ab5;border-radius:9px}.group{text-align:center;margin-right:12px}.boxes{display:flex;gap:5px;margin-top:8px}.orb{width:55px;height:55px;padding:0;font-size:24px}.feedback{min-height:25px;font-weight:600}.success{color:#83f5b1}.error{color:#9f5858}.hint{color:white;font-size:14px}
+</style></head><body><main class="app"><h1><div style="text-align: center;"><span style="font-family: inherit; font-size: 28px; text-transform: inherit; font-weight: normal; color: rgb(132, 49, 49) !important;">Electron Configuration</span></div></h1><p><span style="font-family: inherit; font-size: inherit; text-transform: inherit; color: rgb(89, 45, 45) !important;">Arrange the electron configuration, then fill the atomic orbitals.</span></p>
+<label for="element"><span style="font-family: inherit; font-size: inherit; text-transform: inherit; color: rgb(89, 45, 45) !important;">Choose an element:</span></label><select id="element" style="outline: rgb(173, 173, 173) solid 2px !important; outline-offset: 2px !important;"><option value="C">Carbon (C), Z = 6</option><option value="N">Nitrogen (N), Z = 7</option><option value="O">Oxygen (O), Z = 8</option><option value="Na">Sodium (Na), Z = 11</option><option value="Mg">Magnesium (Mg), Z = 12</option></select>
+<section class="stage"><h2>Stage 1: Electron configuration</h2><p>Click the subshell tiles in the correct order.</p><div id="tiles" class="tiles"><button data-index="1">2s²</button><button data-index="2">2p²</button><button data-index="0">1s²</button></div><div id="selected" class="selected" aria-live="polite">Your configuration appears here</div><div class="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="check1" class="primary">Check Configuration</button></div><p id="feedback1" class="feedback" aria-live="polite"></p></section>
+<section id="stage2" class="stage hidden"><h2>Stage 2: Orbital diagram</h2><p class="hint">Click an orbital: empty → ↑ → ↑↓ → empty. Equivalent arrangements of p orbitals are accepted.</p><div id="groups" class="groups"></div><div class="actions"><button id="reset">Reset Orbitals</button><button id="check2" class="primary">Check Diagram</button></div><p id="feedback2" class="feedback" aria-live="polite"></p></section></main>
 <script>
-
-const states = ["", "↑", "↑↓"];
-
-function cycle(button) {
-    let current = states.indexOf(button.textContent.trim());
-
-    button.textContent = states[(current + 1) % 3];
-}
-
-function checkAnswer() {
-
-    const orbitals = document.querySelectorAll(".orbital");
-
-    const answers = Array.from(orbitals)
-        .map(button => button.textContent.trim());
-
-    const correct = ["↑↓", "↑↓", "↑", "↑", "↑"];
-
-    const result = document.getElementById("result");
-
-    if (JSON.stringify(answers) === JSON.stringify(correct)) {
-        result.textContent = "✅ Correct! Nitrogen: 1s² 2s² 2p³";
-        result.style.color = "#5effa1";
-    } else {
-        result.textContent = "❌ Not quite! Check your electron distribution.";
-        result.style.color = "#ff7777";
-    }
-}
-
-function resetDiagram() {
-
-    document.querySelectorAll(".orbital")
-        .forEach(button => button.textContent = "");
-
-    document.getElementById("result").textContent = "";
-}
-
-</script>
-
-</body>
-</html>
+const configs={C:[['1s',2],['2s',2],['2p',2]],N:[['1s',2],['2s',2],['2p',3]],O:[['1s',2],['2s',2],['2p',4]],Na:[['1s',2],['2s',2],['2p',6],['3s',1]],Mg:[['1s',2],['2s',2],['2p',6],['3s',2]]};
+const $=id=>document.getElementById(id);const supers=['⁰','¹','²','³','⁴','⁵','⁶'];const label=t=>t[0]+supers[t[1]];let config=[],picked=[],orbitals=[];
+function shuffle(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
+function feedback(id,text,good){$(id).textContent=text;$(id).className='feedback '+(good?'success':'error');}
+function renderPicked(){const target=$('selected');target.replaceChildren();if(!picked.length){target.textContent='Your configuration appears here';return;}picked.forEach(item=>{const span=document.createElement('span');span.textContent=label(item.t);target.appendChild(span);});}
+function setup(){config=configs[$('element').value].map(x=>[...x]);picked=[];orbitals=[];$('stage2').classList.add('hidden');$('feedback1').textContent='';$('feedback2').textContent='';$('tiles').replaceChildren();shuffle(config.map((t,i)=>({t,i}))).forEach(({t,i})=>{const b=document.createElement('button');b.textContent=label(t);b.dataset.index=i;b.addEventListener('click',()=>{if(picked.some(p=>p.i===i))return;picked.push({t,i});b.disabled=true;renderPicked();$('feedback1').textContent='';$('stage2').classList.add('hidden');});$('tiles').appendChild(b);});renderPicked();}
+$('element').addEventListener('change',setup);
+$('undo').addEventListener('click',()=>{const last=picked.pop();if(last){$('tiles').querySelector(`[data-index="${last.i}"]`).disabled=false;renderPicked();$('feedback1').textContent='';$('stage2').classList.add('hidden');}});
+$('clear').addEventListener('click',()=>{picked=[];$('tiles').querySelectorAll('button').forEach(b=>b.disabled=false);renderPicked();$('feedback1').textContent='';$('stage2').classList.add('hidden');});
+$('check1').addEventListener('click',()=>{const good=picked.length===config.length&&picked.every((p,i)=>p.i===i);if(!good){feedback('feedback1','Not quite! Check the order and electron counts.',false);$('stage2').classList.add('hidden');return;}feedback('feedback1','✓ Correct configuration! Stage 2 unlocked.',true);buildOrbitals();$('stage2').classList.remove('hidden');});
+function buildOrbitals(){orbitals=[];$('groups').replaceChildren();config.forEach(([name,n])=>{const group=document.createElement('div');group.className='group';const title=document.createElement('strong');title.textContent=name;const row=document.createElement('div');row.className='boxes';const count=name.endsWith('p')?3:1;for(let i=0;i<count;i++){const b=document.createElement('button');b.className='orb';b.dataset.state='0';b.setAttribute('aria-label',`${name} orbital ${i+1}, empty`);b.addEventListener('click',()=>{const state=(Number(b.dataset.state)+1)%3;b.dataset.state=String(state);b.textContent=['','↑','↑↓'][state];b.setAttribute('aria-label',`${name} orbital ${i+1}, ${['empty','one electron','two electrons'][state]}`);$('feedback2').textContent='';});row.appendChild(b);orbitals.push({name,button:b});}group.append(title,row);$('groups').appendChild(group);});}
+function valid(){for(const [name,n] of config){const values=orbitals.filter(x=>x.name===name).map(x=>Number(x.button.dataset.state));if(values.reduce((a,b)=>a+b,0)!==n)return false;if(name.endsWith('s')){if(values[0]!==n)return false;}else{const pairs=values.filter(v=>v===2).length;const singles=values.filter(v=>v===1).length;if(pairs!==Math.max(0,n-3)||singles!==Math.min(n,6-n))return false;}}return true;}
+$('check2').addEventListener('click',()=>{const good=valid();feedback('feedback2',good?'★ Excellent! Your orbital diagram is correct.':'Not yet! Check electron counts and Hund’s rule.',good);});
+$('reset').addEventListener('click',()=>{orbitals.forEach(({button:b})=>{b.dataset.state='0';b.textContent='';});$('feedback2').textContent='';});setup();
+</script></body></html>
