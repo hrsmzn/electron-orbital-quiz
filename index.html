@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+h1 {
+    color: #66e0ff;
+}
+
+.orbitals {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+
+.orbital {
+    width: 65px;
+    height: 65px;
+    border: 2px solid #66e0ff;
+    background: #1c2940;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Orbital Diagram Challenge</h1>
+
+<p>Element: Nitrogen (Z = 7)</p>
+
+<p>Click each orbital to add electrons.</p>
+
+<div class="orbitals">
+
+<div>
+<p>1s</p>
+<button class="orbital" onclick="cycle(this)"> </button>
+</div>
+
+<div>
+<p>2s</p>
+<button class="orbital" onclick="cycle(this)"> </button>
+</div>
+
+<div>
+<p>2p</p>
+<button class="orbital" onclick="cycle(this)"> </button>
+<button class="orbital" onclick="cycle(this)"> </button>
+<button class="orbital" onclick="cycle(this)"> </button>
+</div>
+
+</div>
+
+<button onclick="checkAnswer()">Check Answer</button>
+<button onclick="resetDiagram()">Reset</button>
+
+<p id="result"></p>
+
+<script>
+
+const states = ["", "↑", "↑↓"];
+
+function cycle(button) {
+    let current = states.indexOf(button.textContent.trim());
+
+    button.textContent = states[(current + 1) % 3];
+}
+
+function checkAnswer() {
+
+    const orbitals = document.querySelectorAll(".orbital");
+
+    const answers = Array.from(orbitals)
+        .map(button => button.textContent.trim());
+
+    const correct = ["↑↓", "↑↓", "↑", "↑", "↑"];
+
+    const result = document.getElementById("result");
+
+    if (JSON.stringify(answers) === JSON.stringify(correct)) {
+        result.textContent = "✅ Correct! Nitrogen: 1s² 2s² 2p³";
+        result.style.color = "#5effa1";
+    } else {
+        result.textContent = "❌ Not quite! Check your electron distribution.";
+        result.style.color = "#ff7777";
+    }
+}
+
+function resetDiagram() {
+
+    document.querySelectorAll(".orbital")
+        .forEach(button => button.textContent = "");
+
+    document.getElementById("result").textContent = "";
+}
+
+</script>
+
+</body>
+</html>
