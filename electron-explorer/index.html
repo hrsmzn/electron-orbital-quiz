@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electron Configuration Explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#F8997E;color:#edf4ff;font:16px system-ui,Arial,sans-serif}.app{max-width:820px;margin:auto}h1{color:white;font-size:26px}h2{font-size:19px}p{line-height:1.5;color:#594b4b}select,button{font:inherit;border:1px solid #594b4b;border-radius:9px;padding:10px;background:#fceee1;color:#594b4b}select{width:100%;margin:7px 0 14px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tabs button{cursor:pointer}.tabs button[aria-pressed=true]{background:#d4bda8;border-color:#594b4b}.panel{border:1px solid #3b5771;border-radius:14px;padding:18px;margin-top:14px;background:#fceee1;min-height:260px}.formula{color: #9f5858;font-size:clamp(20px,4vw,29px);font-weight:700;overflow-wrap:anywhere}.pill{display:inline-block;color:#9f5858;padding:10px 13px;margin:5px;border:1px solid #594b4b;border-radius:12px}.orbrow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0}.orbname{min-width:35px}.orb{color:#9f5858;width:45px;height:46px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #594b4b;font-size:22px}.atom-image{display:flex;align-items:center;justify-content:center;background:#c3b0a0;border-radius:14px;padding:12px;margin:16px auto;min-height:170px}.atom-image img{display:block;max-width:400px;width:100%;height:auto;object-fit:contain}.missing{color:#ffd39d;text-align:center;font-size:14px}.hint{font-size:13px}button:focus-visible,select:focus-visible{outline:3px solid #ffde7a;outline-offset:2px}.panel h2 {
+    color: #9f5858;
+}
+</style>
+</head>
+<body><main class="app">
+<h1><div style="text-align: center;"><span style="font-family: inherit; font-size: inherit; text-transform: inherit;">Electron Configuration Explorer</span></div></h1>
+<p>Choose an element and explore its electron arrangement in different ways.</p>
+<label for="element">Choose an element</label>
+<select id="element" style="">
+<option value="C">Carbon (C), Z = 6</option><option value="N">Nitrogen (N), Z = 7</option><option value="O">Oxygen (O), Z = 8</option><option value="Na">Sodium (Na), Z = 11</option><option value="Mg">Magnesium (Mg), Z = 12</option>
+</select>
+<div class="tabs" aria-label="Representations">
+<button type="button" data-view="levels" aria-pressed="false">Energy Levels</button>
+<button type="button" data-view="distribution" aria-pressed="true">Electron Distribution</button>
+<button type="button" data-view="configuration" aria-pressed="false">Electron Configuration</button>
+<button type="button" data-view="orbitals" aria-pressed="false">Orbital Diagram</button>
+</div>
+<section id="output" class="panel" aria-live="polite"><h2><span style="font-family: inherit; font-size: inherit; text-transform: inherit; color: rgb(87, 75, 75) !important;">Electron Distribution of Carbon</span></h2><div class="atom-image"><p class="missing">Image not found: images/carbon.png.</p></div><p><span style="font-family: inherit; font-size: inherit; text-transform: inherit; color: #594b4b;">Electron distribution: <strong style="">2 – 4</strong></span></p></section>
+</main>
+<script>
+const data={
+ C:{name:'Carbon',dist:[2,4],image:'images/carbon.png',sub:[['1s',2],['2s',2],['2p',2]]},
+ N:{name:'Nitrogen',dist:[2,5],image:'images/nitrogen.png',sub:[['1s',2],['2s',2],['2p',3]]},
+ O:{name:'Oxygen',dist:[2,6],image:'images/oxygen.png',sub:[['1s',2],['2s',2],['2p',4]]},
+ Na:{name:'Sodium',dist:[2,8,1],image:'images/sodium.png',sub:[['1s',2],['2s',2],['2p',6],['3s',1]]},
+ Mg:{name:'Magnesium',dist:[2,8,2],image:'images/magnesium.png',sub:[['1s',2],['2s',2],['2p',6],['3s',2]]}
+};
+const supers=['⁰','¹','²','³','⁴','⁵','⁶'];let view='distribution';
+const output=document.getElementById('output');
+function render(){
+ const d=data[document.getElementById('element').value];
+ output.replaceChildren();
+ const title=document.createElement('h2');const desc=document.createElement('p');output.append(title,desc);
+ if(view==='distribution'){
+  title.textContent=`Electron Distribution of ${d.name}`;
+  const box=document.createElement('div');box.className='atom-image';
+  const img=document.createElement('img');img.src=d.image;img.alt=`Electron shell model of ${d.name}`;
+  img.onerror=()=>{box.replaceChildren();const msg=document.createElement('p');msg.className='missing';msg.textContent=`Image not found: ${d.image}. Upload your PNG to the images folder.`;box.append(msg)};
+  box.append(img);output.append(box);
+  const count=document.createElement('p');count.innerHTML=`Electron distribution: <strong>${d.dist.join(' – ')}</strong>`;output.append(count);
+ }else if(view==='levels'){
+  title.textContent='Energy Levels';desc.textContent='Electrons occupy principal energy levels (n = 1, 2, 3...).';
+  d.dist.forEach((n,i)=>{const span=document.createElement('span');span.className='pill';span.textContent=`n = ${i+1}: ${n} electrons`;output.append(span)});
+ }else if(view==='configuration'){
+  title.textContent='Electron Configuration';desc.textContent='The superscript gives the number of electrons in each subshell.';
+  const f=document.createElement('div');f.className='formula';f.textContent=d.sub.map(([s,n])=>s+supers[n]).join('  ');output.append(f);
+  const level=document.createElement('p');level.textContent='Grouped by principal energy level: '+d.dist.map((_,i)=>d.sub.filter(([s])=>Number(s[0])===i+1).map(([s,n])=>s+supers[n]).join(' ')).join(' | ');output.append(level);
+ }else{
+  title.textContent='Orbital Diagram';desc.textContent='Each box is one orbital; arrows represent electrons.';
+  d.sub.forEach(([s,n])=>{const row=document.createElement('div');row.className='orbrow';const name=document.createElement('strong');name.className='orbname';name.textContent=s;row.append(name);const count=s.endsWith('p')?3:1;
+   for(let i=0;i<count;i++){const occupied=n<=count?(i<n?1:0):(i<n-count?2:1);const box=document.createElement('span');box.className='orb';box.textContent=['','↑','↑↓'][occupied];row.append(box)}output.append(row);
+  });
+ }
+}
+document.getElementById('element').addEventListener('change',render);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
+document.querySelector('[data-view="distribution"]').click();
+</script>
+</body></html>
